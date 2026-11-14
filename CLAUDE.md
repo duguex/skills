@@ -28,14 +28,6 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 ## Agent skills
 
-### Issue tracker
-
-Issues live in GitHub Issues for `duguex/skills`, driven via the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
 ### Triage labels
 
 Canonical names, unchanged. See `docs/agents/triage-labels.md`. Issues are judged against [`SCOPE.md`](./SCOPE.md).
-
-### Domain docs
-
-Single-context: one `GLOSSARY.md` at the repo root; ADRs live in `docs/adr/` when they exist. See `docs/agents/domain.md`.
