@@ -19,6 +19,13 @@ bash ~/agent_tools/skills-fork/scripts/check-matt-skills.sh
 The check fails if any known mirror drifts, if `handoff` no longer targets `~/handoff/`, or if
 the agent symlink farms point elsewhere.
 
+## Update canonical
+
+1. `git fetch upstream`
+2. `git merge upstream/main`
+3. Resolve the handoff line so it still says `~/handoff/`
+4. `bash scripts/sync-matt-skills.sh && bash scripts/check-matt-skills.sh`
+
 ## Known mirrors
 
 - `~/.codebuddy/plugins/cache/mattpocock/mattpocock-skills/*`
