@@ -8,7 +8,7 @@ Canonical source: `~/agent_tools/skills-fork`.
 
 ## Do not edit plugin caches as the source
 
-The CodeBuddy, OMP and Zcode plugin caches are copies. Treat them as mirrors, not sources.
+The CodeBuddy, OMP and Zcode plugin caches are symlinks to this repo's `skills/`. Treat them as mirrors, not sources. If a plugin manager replaces a symlink with a real directory, run the sync script to restore it.
 After an upstream/plugin update, run:
 
 ```bash

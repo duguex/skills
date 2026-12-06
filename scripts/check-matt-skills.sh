@@ -2,6 +2,7 @@
 set -euo pipefail
 
 CANON="${MATT_SKILLS_CANON:-$HOME/agent_tools/skills-fork}"
+CANON_SKILLS="$CANON/skills"
 AGENTS=(
   "$HOME/.agents/skills"
   "$HOME/.claude/skills"
@@ -18,29 +19,32 @@ ROOTS=(
 fail=0
 say_fail() { echo "FAIL: $*" >&2; fail=1; }
 
-[[ -f "$CANON/skills/productivity/handoff/SKILL.md" ]] || say_fail "canonical handoff missing"
-grep -q '~/handoff/' "$CANON/skills/productivity/handoff/SKILL.md" || say_fail "canonical handoff does not target ~/handoff/"
-[[ -d "$CANON/skills/in-progress/perfect-docs" ]] || say_fail "canonical missing perfect-docs"
+[[ -f "$CANON_SKILLS/productivity/handoff/SKILL.md" ]] || say_fail "canonical handoff missing"
+grep -q '~/handoff/' "$CANON_SKILLS/productivity/handoff/SKILL.md" || say_fail "canonical handoff does not target ~/handoff/"
+[[ -d "$CANON_SKILLS/in-progress/perfect-docs" ]] || say_fail "canonical missing perfect-docs"
 
 for root in "${ROOTS[@]}"; do
-  [[ -d "$root/skills" ]] || continue
-  if ! diff -qr "$CANON/skills" "$root/skills" >/dev/null; then
-    say_fail "drift: $root/skills"
+  [[ -d "$root" ]] || continue
+  target="$root/skills"
+  if [[ ! -L "$target" ]]; then
+    say_fail "not a symlink: $target"
+    continue
   fi
-  if ! grep -q '~/handoff/' "$root/skills/productivity/handoff/SKILL.md" 2>/dev/null; then
-    say_fail "handoff target not ~/handoff/: $root"
-  fi
+  real="$(readlink -f "$target" || true)"
+  [[ "$real" == "$CANON_SKILLS" ]] || say_fail "wrong symlink: $target -> $real"
 done
 
 for d in "${AGENTS[@]}"; do
   [[ -d "$d" ]] || continue
-  if [[ ! -L "$d/handoff" ]]; then
-    say_fail "missing symlink: $d/handoff"
-  else
-    target="$(readlink -f "$d/handoff")"
-    [[ "$target" == "$CANON/skills/productivity/handoff" ]] || say_fail "wrong handoff symlink: $d -> $target"
-  fi
-  [[ -e "$d/perfect-docs" ]] || say_fail "missing perfect-docs in $d"
+  while IFS= read -r skill; do
+    name="$(basename "$skill")"
+    if [[ ! -L "$d/$name" ]]; then
+      say_fail "missing symlink: $d/$name"
+      continue
+    fi
+    real="$(readlink -f "$d/$name" || true)"
+    [[ "$real" == "$skill" ]] || say_fail "wrong symlink: $d/$name -> $real"
+  done < <(find "$CANON_SKILLS" -name SKILL.md -printf '%h\n' | sort -u)
 done
 
 if git -C "$CANON" remote get-url upstream >/dev/null 2>&1; then
@@ -53,6 +57,6 @@ if git -C "$CANON" remote get-url upstream >/dev/null 2>&1; then
 fi
 
 if [[ "$fail" -eq 0 ]]; then
-  echo "OK: Matt skills unified; handoff targets ~/handoff/"
+  echo "OK: Matt skills unified as symlinks; handoff targets ~/handoff/"
 fi
 exit "$fail"
