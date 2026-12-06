@@ -1,0 +1,29 @@
+# Local Matt skills policy
+
+Canonical source: `~/agent_tools/skills-fork`.
+
+- Base: upstream `mattpocock/skills` at `f72828b` (2026-12-05).
+- Only intentional local change: `skills/productivity/handoff/SKILL.md` saves to `~/handoff/`.
+- The old `backup/pre-unify-2026-12-05` tag marks the pre-unification state.
+
+## Do not edit plugin caches as the source
+
+The CodeBuddy, OMP and Zcode plugin caches are copies. Treat them as mirrors, not sources.
+After an upstream/plugin update, run:
+
+```bash
+bash ~/agent_tools/skills-fork/scripts/sync-matt-skills.sh
+bash ~/agent_tools/skills-fork/scripts/check-matt-skills.sh
+```
+
+The check fails if any known mirror drifts, if `handoff` no longer targets `~/handoff/`, or if
+the agent symlink farms point elsewhere.
+
+## Known mirrors
+
+- `~/.codebuddy/plugins/cache/mattpocock/mattpocock-skills/*`
+- `~/.codebuddy/plugins/marketplaces/mattpocock`
+- `~/.omp/plugins/cache/marketplaces/mattpocock`
+- `~/.omp/plugins/cache/plugins/mattpocock___mattpocock-skills___*`
+- `~/.zcode/cli/plugins/cache/claude-plugins-official/mattpocock-skills/*`
+- `~/.agents/skills` and `~/.claude/skills` (symlink farms to this repo)
