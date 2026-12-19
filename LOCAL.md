@@ -3,7 +3,9 @@
 Canonical source: `~/agent_tools/skills-fork`.
 
 - Base: upstream `mattpocock/skills` at `f72828b` (2026-12-05).
-- Only intentional local change: `skills/productivity/handoff/SKILL.md` saves to `~/handoff/`.
+- Intentional local changes:
+  - `skills/productivity/handoff/SKILL.md` saves to `~/handoff/`.
+  - `skills/engineering/improve-codebase-architecture/SKILL.md` and `skills/engineering/implement/SKILL.md`: enabled model invocation (removed `disable-model-invocation: true`) and added Autonomous / Coordinator (AFK) mode so coordinators can run discovery → implementation → verification end-to-end without blocking on interactive grilling.
 - The old `backup/pre-unify-2026-12-05` tag marks the pre-unification state.
 
 ## Do not edit plugin caches as the source
