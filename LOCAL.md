@@ -6,6 +6,7 @@ Canonical source: `~/agent_tools/skills-fork`.
 - Intentional local changes:
   - `skills/productivity/handoff/SKILL.md` saves to `~/handoff/`.
   - `skills/engineering/improve-codebase-architecture/SKILL.md` and `skills/engineering/implement/SKILL.md`: enabled model invocation (removed `disable-model-invocation: true`) and added Autonomous / Coordinator (AFK) mode so coordinators can run discovery → implementation → verification end-to-end without blocking on interactive grilling.
+  - `skills/engineering/tdd/SKILL.md`: added an Autonomous / Coordinator (AFK) seam rule so `implement` and coordinators derive test seams from `GLOSSARY.md`, the spec/ticket, and public module entrypoints instead of blocking on interactive seam confirmation.
 - The old `backup/pre-unify-2026-12-05` tag marks the pre-unification state.
 
 ## Do not edit plugin caches as the source
