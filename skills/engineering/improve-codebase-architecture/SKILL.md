@@ -1,7 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-disable-model-invocation: true
+description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick (or auto-select and implement in autonomous/coordinator mode).
 ---
 
 # Improve Codebase Architecture
@@ -59,7 +58,7 @@ See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram pattern
 
 Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
 
-### 3. Grilling loop
+### 3. Grilling loop (Interactive Mode)
 
 Once the user picks a candidate, call the Skill tool twice, for "grilling" and "domain-modeling". Walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 
@@ -69,3 +68,12 @@ Side effects happen inline as decisions crystallize:
 - **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **Want to explore alternative interfaces for the deepened module?** Call the Skill tool with "codebase-design" and use its design-it-twice parallel sub-agent pattern.
+
+### 4. Autonomous / Coordinator Mode (AFK)
+
+When invoked by a coordinator or in an autonomous/headless run (no human present to interactively pick or grill):
+
+- **Do not block waiting for human selection or open a GUI browser**; do not simulate a fake human Q&A grilling session.
+- **Auto-select candidates**: filter to `Strong` (or clearly high-leverage `Worth exploring`) candidates that pass the deletion test, respect `GLOSSARY.md`, and do **not** contradict existing ADRs. If a candidate requires reversing an existing ADR or making a high-risk/irreversible product decision, skip it and surface it for human review instead of guessing.
+- **Execute & verify**: hand each selected candidate (or tightly related batch) to the `implement` workflow (`tdd` + independent `code-review`) on an isolated branch, keeping commits clean and scoped.
+- **Proof of improvement**: deliver the branch diff summary alongside executed verification evidence (existing test suite + new regression/behavior tests, and lightweight E2E checks when changes cross runtime or CLI boundaries).
